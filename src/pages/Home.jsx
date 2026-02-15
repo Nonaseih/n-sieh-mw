@@ -31,7 +31,7 @@ export default function Home() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="min-h-screen bg-[var(--color-mw-beige)] text-gray-800"
+      className="min-h-screen bg-[var(--color-mw-beige)] text-gray-800 pt-[80px] md:pt-[100px]"
     >
       <AppleHero />
       <Showcase />

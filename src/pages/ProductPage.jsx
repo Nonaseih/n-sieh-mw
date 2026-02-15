@@ -52,7 +52,7 @@ export default function ProductPage() {
   }
 
   return (
-    <main className="container py-10 grid lg:grid-cols-2 gap-12">
+    <main className="container pt-[100px] pb-10 grid lg:grid-cols-2 gap-12">
 
       {/* LEFT: GALLERY */}
       <div className="gsap-reveal">

@@ -101,7 +101,7 @@ export default function CategoryPage() {
   }
 
   return (
-    <main className="py-10">
+    <main className="container pt-[100px] pb-8 md:pt-[120px] md:pb-16">
       <div className="max-w-7xl mx-auto px-6">
         
         {/* HEADER */}

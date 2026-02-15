@@ -49,7 +49,7 @@ export default function OrderSuccess() {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--color-mw-beige)] py-12 px-4">
+    <div className="min-h-screen bg-[var(--color-mw-beige)] pt-[100px] pb-12 px-4">
       <div className="container max-w-2xl mx-auto">
         <motion.div
           className="glass-card p-8 md:p-12 rounded-2xl text-center"

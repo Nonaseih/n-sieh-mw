@@ -1,191 +1,247 @@
+import React, { useState, useRef, useEffect } from "react";
+import { useAuth } from "../../context/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
+import { HiOutlineShoppingBag } from "react-icons/hi";
+import { FiHeart, FiChevronDown, FiTag, FiGrid, FiShoppingBag, FiBriefcase, FiUser } from "react-icons/fi";
+
+import CartBottomSheet from "../cart/CartBottomSheet";
+import { useCart } from "../../context/CartContext";
+import { useWishlist } from "../../context/WishlistContext";
+
 export default function Header() {
+    const [compact, setCompact] = useState(false);
+
+    useEffect(() => {
+      let lastScrollY = window.scrollY;
+      const handleScroll = () => {
+        const currentScrollY = window.scrollY;
+        if (currentScrollY > 60 && currentScrollY > lastScrollY) {
+          setCompact(true);
+        } else if (currentScrollY < lastScrollY || currentScrollY < 30) {
+          setCompact(false);
+        }
+        lastScrollY = currentScrollY;
+      };
+      window.addEventListener("scroll", handleScroll);
+      return () => window.removeEventListener("scroll", handleScroll);
+    }, []);
+  const { user, logout, isAuthenticated } = useAuth();
+  const [userDropdownOpen, setUserDropdownOpen] = useState(false);
+  const userRef = useRef(null);
   const [cartOpen, setCartOpen] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [accountOpen, setAccountOpen] = useState(false);
-  const [hoveredNav, setHoveredNav] = useState(null);
-  const [searchParams] = useSearchParams();
+  const [shopOpen, setShopOpen] = useState(false);
+  const [logoSlide, setLogoSlide] = useState(false);
+
+  const shopRef = useRef(null);
   const navigate = useNavigate();
-  const currentCategory = searchParams.get("category");
+
   const { items, hideBadge: hideCartBadge, showBadge: showCartBadge } = useCart();
   const { wish, hideBadge: hideWishBadge, showBadge: showWishBadge } = useWishlist();
-  const { user, isAuthenticated, logout } = useAuth();
-  const currentPath = window.location.pathname;
-  const navItems = [
-    { to: "/", label: "Home" },
-    { to: "/about", label: "About" },
-    { to: "/blog", label: "Blog" },
-    { to: "/contact", label: "Contact" },
-    { to: "/faq", label: "FAQ" },
+
+  // Quick shop category links
+  const shopLinks = [
+    { to: "/shop?cat=dresses",     label: "Dresses",     icon: <FiTag /> },
+    { to: "/shop?cat=tops",        label: "Tops",        icon: <FiGrid /> },
+    { to: "/shop?cat=bags",        label: "Bags",        icon: <FiBriefcase /> },
+    { to: "/shop?cat=accessories", label: "Accessories", icon: <FiHeart /> },
+    { to: "/shop?cat=skirts",      label: "Skirts",      icon: <FiTag /> },
+    { to: "/shop?cat=shirts",      label: "Shirts",      icon: <FiGrid /> },
+    { to: "/shop?cat=all",         label: "All Fashion", icon: <FiShoppingBag /> },
   ];
-  const handleCartOpen = () => { setCartOpen(true); hideCartBadge(); };
-  const handleWishlistClick = () => { hideWishBadge(); };
-  const handleLogout = () => { logout(); setAccountOpen(false); navigate('/'); };
+
+  const navItems = [
+    { to: "/",      label: "Home" },
+    { to: "/about", label: "About" },
+    { to: "/blog",  label: "Blog" },
+    { to: "/contact", label: "Contact" },
+    { to: "/faq",   label: "FAQ" },
+  ];
+
+  // Close dropdowns when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (shopOpen && shopRef.current && !shopRef.current.contains(e.target)) {
+        setShopOpen(false);
+      }
+      if (userDropdownOpen && userRef.current && !userRef.current.contains(e.target)) {
+        setUserDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [shopOpen, userDropdownOpen]);
+
+  const handleCartOpen = () => {
+    setCartOpen(true);
+    hideCartBadge();
+  };
+
+  const handleWishlistClick = () => {
+    hideWishBadge();
+    navigate("/wishlist");
+  };
+
+  const handleStoreClick = (e) => {
+    e.preventDefault();
+    setLogoSlide(true);
+
+    // Match CSS transition duration (600ms)
+    setTimeout(() => {
+      setLogoSlide(false);
+      navigate("/shop?cat=all");
+    }, 600);
+  };
+
   return (
-    <header className="fixed top-0 left-0 w-full z-50 bg-white/80 backdrop-blur-sm border-b border-gray-100">
-          <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
-            {/* LEFT */}
-            <div className="hidden lg:flex items-center gap-3 text-gray-600 text-sm">
-              <div className="flex items-center gap-3">
-                <span className="text-xs text-gray-500">Follow</span>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 transition" aria-label="Instagram">
-                  <FiInstagram size={16} />
-                </a>
-                <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="hover:text-gray-900 transition" aria-label="Twitter">
-                  <FiTwitter size={16} />
-                </a>
-              </div>
-              <span className="text-gray-300">|</span>
-              <a href="#" className="hover:text-gray-900 transition text-xs">Support</a>
-            </div>
-            {/* CENTER LOGO */}
-            <div className="absolute left-1/2 -translate-x-1/2">
-              <Link to="/shop" className="text-xl sm:text-2xl font-serif tracking-tight text-gray-900 hover:opacity-90 transition">
-                MW <span className="font-light italic text-gray-700 text-sm sm:text-base">Store</span>
-              </Link>
-            </div>
-            {/* RIGHT NAV */}
-            <div className="flex items-center gap-4">
-              {/* Account Dropdown */}
-              <div className="relative">
-                <button onClick={() => setAccountOpen(!accountOpen)} className="relative hover:text-gray-900 transition" aria-label="Account">
-                  <FiUser size={18} />
+    <header
+      className={`fixed top-0 left-0 z-50 w-full bg-white/80 backdrop-blur border-b border-gray-200 shadow-sm transition-all duration-500`}
+      style={{ height: compact ? 64 : 120 }}
+    >
+      <div className="mx-auto max-w-6xl px-6 flex flex-col" style={{ height: '100%' }}>
+        {/* Top row: scroll-responsive */}
+        {!compact ? (
+          <>
+            <div className="flex h-20 items-center justify-between">
+              {/* Wishlist icon left */}
+              <div className="flex-1 flex justify-start">
+                <button
+                  type="button"
+                  onClick={handleWishlistClick}
+                  className="relative text-gray-400 hover:text-black"
+                  aria-label="Wishlist"
+                >
+                  <FiHeart size={22} />
+                  {showWishBadge && wish?.length > 0 && (
+                    <span className="absolute -right-1.5 -top-1.5 h-3 w-3 rounded-full bg-pink-500" />
+                  )}
                 </button>
-                {accountOpen && (
-                  <>
-                    <div className="fixed inset-0 z-40" onClick={() => setAccountOpen(false)} />
-                    <div className="absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg border border-gray-100 py-2 z-50">
-                      {isAuthenticated ? (
-                        <>
-                          <div className="px-4 py-2 border-b border-gray-100">
-                            <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                            <p className="text-xs text-gray-500">{user?.email}</p>
-                          </div>
-                          <Link to="/orders" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">Order History</Link>
-                          {user?.role === 'admin' && (
-                            <Link to="/admin" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">Admin Dashboard</Link>
-                          )}
-                          <button onClick={handleLogout} className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-gray-50 transition flex items-center gap-2">
-                            <FiLogOut size={14} /> Logout
-                          </button>
-                        </>
-                      ) : (
-                        <>
-                          <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">Login</Link>
-                          <Link to="/register" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition">Sign Up</Link>
-                          <div className="border-t border-gray-100 mt-2 pt-2">
-                            <Link to="/admin" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-sm text-slate-600 hover:bg-gray-50 transition">Admin Login</Link>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </>
-                )}
               </div>
-              <Link to="/wishlist" onClick={handleWishlistClick} className="relative hover:text-gray-900 transition" aria-label={`Wishlist (${wish.length} items)`}>
-                <FiHeart size={18} />
-                {showWishBadge && wish.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-pink-500 rounded-full w-3 h-3" aria-hidden="true" />
-                )}
-              </Link>
-              <button onClick={handleCartOpen} className="relative hover:text-gray-900 transition" aria-label="Checkout">
-                <HiOutlineShoppingBag size={20} />
-                {showCartBadge && items.length > 0 && (
-                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-semibold">{items.length}</span>
-                )}
-              </button>
-            </div>
-            {/* Mobile hamburger */}
-            <div className="md:hidden flex items-center gap-2">
-              <button onClick={() => { handleWishlistClick(); window.location.href = '/wishlist'; }} className="p-2 hover:text-gray-900">
-                <FiHeart size={18} />
-                {showWishBadge && wish.length > 0 && <span className="absolute -top-1 -right-1 bg-pink-500 rounded-full w-2 h-2" />}
-              </button>
-              <button onClick={handleCartOpen} className="p-2 relative hover:text-gray-900">
-                <HiOutlineShoppingBag size={18} />
-                {showCartBadge && items.length > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-semibold">{items.length}</span>
-                )}
-              </button>
-              <button onClick={() => setMobileOpen(!mobileOpen)} className="p-2 rounded-md border border-gray-200">
-                <svg className="w-5 h-5 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-                  <path strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                </svg>
-              </button>
-            </div>
-            {/* Category indicator - positioned outside flex to prevent overlap */}
-            {currentCategory && (
-              <div className="md:hidden absolute right-2 top-3 text-xs bg-black text-white px-2.5 py-1 rounded whitespace-nowrap z-40">{currentCategory}</div>
-            )}
-          </div>
-          {/* Navlinks below main header row */}
-          <div className="w-full flex flex-col items-center">
-            <nav className="hidden md:flex items-center gap-3 lg:gap-6 text-xs lg:text-sm text-gray-700 relative mt-6">
-              {navItems.map((item) => (
-                <div key={item.to} className="relative hidden lg:inline-block">
-                  <Link
-                    to={item.to}
-                    className="hover:text-gray-900 transition px-1"
-                    onMouseEnter={() => setHoveredNav(item.to)}
-                    onFocus={() => setHoveredNav(item.to)}
-                    onMouseLeave={() => setHoveredNav(null)}
+              {/* Logo center */}
+              <div className="flex-1 flex flex-col items-center justify-center select-none">
+                <span className="block text-3xl font-serif tracking-widest font-bold text-black">MW</span>
+                <span className="block text-xs font-light text-gray-500 mt-1">luxury itself</span>
+              </div>
+              <div className="flex-1 flex justify-end gap-5 items-center">
+                <button
+                  type="button"
+                  onClick={handleCartOpen}
+                  className="relative text-gray-400 hover:text-black"
+                  aria-label="Shopping Cart"
+                >
+                  <HiOutlineShoppingBag size={24} />
+                  {showCartBadge && items?.length > 0 && (
+                    <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-pink-500 text-xs font-semibold text-white">
+                      {items.length}
+                    </span>
+                  )}
+                </button>
+                {/* User icon dropdown */}
+                <div className="relative" ref={userRef}>
+                  <button
+                    type="button"
+                    className="text-gray-400 hover:text-black p-1 rounded-full border border-transparent hover:border-gray-300 transition"
+                    aria-label="User menu"
+                    onClick={() => setUserDropdownOpen((prev) => !prev)}
                   >
-                    {item.label}
-                    <span className={`nav-underline ${(hoveredNav === item.to || currentPath === item.to) ? 'active' : ''}`} />
-                  </Link>
-                </div>
-              ))}
-              <MegaDropdown />
-            </nav>
-          </div>
-          {/* Mobile menu */}
-          {mobileOpen && (
-            <div className="md:hidden bg-white border-t border-gray-100 shadow-sm">
-              <div className="max-w-7xl mx-auto px-6 py-4 flex flex-col gap-3 text-sm">
-                <Link to="/" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Home</Link>
-                <div className="border-b border-gray-200 pb-3">
-                  <ShopDropdown onClose={() => setMobileOpen(false)} />
-                </div>
-                <Link to="/about" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">About</Link>
-                <Link to="/blog" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Blog</Link>
-                <Link to="/contact" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Contact</Link>
-                <Link to="/faq" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">FAQ</Link>
-                {/* Account section */}
-                <hr className="my-2 border-gray-200" />
-                {isAuthenticated ? (
-                  <>
-                    <div className="py-2 px-3 bg-gray-50 rounded-lg">
-                      <p className="text-sm font-medium text-gray-900">{user?.name}</p>
-                      <p className="text-xs text-gray-500">{user?.email}</p>
-                    </div>
-                    <Link to="/orders" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Order History</Link>
-                    {user?.role === 'admin' && (
-                      <Link to="/admin" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Admin Dashboard</Link>
+                    <FiUser size={22} />
+                  </button>
+                  <div
+                    className={`absolute right-0 top-full z-50 mt-2 w-44 rounded-xl border border-gray-100 bg-white py-2 shadow-xl transition-all duration-300 ${
+                      userDropdownOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0"
+                    }`}
+                  >
+                    {isAuthenticated ? (
+                      <div className="flex flex-col gap-2 px-4 py-2">
+                        <span className="text-sm text-gray-700">{user?.name || "User"}</span>
+                        {user?.role === "admin" && (
+                          <Link to="/admin" className="text-xs text-blue-600 hover:text-blue-800">Admin</Link>
+                        )}
+                        <button className="text-xs text-gray-500 hover:text-black text-left" onClick={logout}>Logout</button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-2 px-4 py-2">
+                        <Link to="/login" className="text-xs text-gray-500 hover:text-black">Login</Link>
+                        <Link to="/register" className="text-xs text-gray-500 hover:text-black">Signup</Link>
+                      </div>
                     )}
-                    <button onClick={() => { handleLogout(); setMobileOpen(false); }} className="text-left text-red-600 hover:text-red-700 py-2 flex items-center gap-2">
-                      <FiLogOut size={14} /> Logout
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <Link to="/login" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Login</Link>
-                    <Link to="/register" onClick={() => setMobileOpen(false)} className="text-gray-700 hover:text-gray-900 py-2">Sign Up</Link>
-                    <Link to="/admin" onClick={() => setMobileOpen(false)} className="text-slate-600 hover:text-slate-900 py-2">Admin Login</Link>
-                  </>
-                )}
-                <hr className="my-2 border-gray-200" />
-                <div className="flex gap-3 py-2">
-                  <span className="text-xs text-gray-500">Follow</span>
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-700 hover:text-gray-900" aria-label="Instagram">
-                    <FiInstagram size={16} />
-                  </a>
-                  <a href="#" target="_blank" rel="noopener noreferrer" className="text-gray-700 hover:text-gray-900" aria-label="Twitter">
-                    <FiTwitter size={16} />
-                  </a>
+                  </div>
                 </div>
               </div>
             </div>
-          )}
-          <CartBottomSheet open={cartOpen} onClose={() => setCartOpen(false)} />
+            {/* Navigation row below logo */}
+            <nav className="flex items-center justify-center gap-6 h-10 mt-2 text-base font-medium text-gray-500 font-['Playfair_Display',serif]">
+              {navItems.map((item) => (
+                <Link
+                  key={item.to}
+                  to={item.to}
+                  className="rounded-lg px-2 py-1 transition hover:text-black/80"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {/* Shop dropdown */}
+              <div className="relative" ref={shopRef}>
+                <button
+                  type="button"
+                  className="flex items-center gap-1 rounded-lg px-2 py-1 transition hover:text-black/80"
+                  onClick={() => setShopOpen((prev) => !prev)}
+                  aria-expanded={shopOpen}
+                  aria-label="Shop categories"
+                >
+                  Shop
+                  <FiChevronDown size={16} />
+                </button>
+                <div
+                  className={`absolute left-0 top-full z-50 mt-2 w-56 overflow-hidden rounded-xl border border-gray-100 bg-white py-2 shadow-xl transition-all duration-300 ${
+                    shopOpen
+                      ? "pointer-events-auto translate-y-0 opacity-100"
+                      : "pointer-events-none -translate-y-2 opacity-0"
+                  }`}
+                >
+                  {shopLinks.map((link) => (
+                    <div
+                      key={link.label}
+                      className="flex items-center gap-3 px-5 py-2 text-base transition hover:bg-gray-100 font-['Playfair_Display',serif] cursor-pointer"
+                      onClick={() => {
+                        setShopOpen(false);
+                        const category = link.label === "All Fashion" ? "All" : link.label;
+                        window.location.href = `/shop?category=${encodeURIComponent(category)}`;
+                      }}
+                    >
+                      <span className="text-gray-500">{link.icon}</span>
+                      {link.label}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </nav>
+          </>
+        ) : (
+          <div className="flex h-14 items-center justify-between transition-all duration-500">
+            {/* Login/Signup text left */}
+            <div className="flex-1 flex justify-start items-center gap-4">
+              {!isAuthenticated && (
+                <>
+                  <Link to="/login" className="text-sm text-gray-700 hover:text-black">Login</Link>
+                  <Link to="/register" className="text-sm text-gray-700 hover:text-black">Signup</Link>
+                </>
+              )}
+            </div>
+            {/* Logo center */}
+            <div className="flex-1 flex flex-col items-center justify-center select-none">
+              <span className="block text-xl font-serif tracking-widest font-bold text-black cursor-pointer" onClick={() => navigate("/")}>MW</span>
+            </div>
+            {/* Wishlist and Cart text right */}
+            <div className="flex-1 flex justify-end items-center gap-4">
+              <Link to="/wishlist" className="text-sm text-gray-700 hover:text-black">Wishlist</Link>
+              <Link to="/cart" className="text-sm text-gray-700 hover:text-black">Cart</Link>
+            </div>
+          </div>
+        )}
+      </div>
+      <CartBottomSheet open={cartOpen} onClose={() => setCartOpen(false)} />
     </header>
   );
 }
+
+// Remove any duplicate hook/variable declarations below this line (if present)

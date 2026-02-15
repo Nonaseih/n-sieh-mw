@@ -71,7 +71,7 @@ export default function Checkout() {
   };
 
   return (
-    <div className="container py-10 grid lg:grid-cols-2 gap-10">
+    <div className="container pt-[100px] pb-10 md:pt-[120px] grid lg:grid-cols-2 gap-10">
       
       {/* LEFT: Checkout Form */}
       <div className="glass-card p-6 rounded-xl space-y-6">

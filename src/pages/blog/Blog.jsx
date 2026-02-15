@@ -126,7 +126,7 @@ export default function Blog() {
 
   return (
     <section className="relative w-full overflow-hidden bg-white">
-      <div className="container pt-24 pb-12 md:py-20 lg:py-28">
+      <div className="container pt-[200px] pb-12 md:pt-[220px] md:pb-20 lg:pt-[240px] lg:pb-28">
         
         {/* Sidebar Navigation - Draggable */}
         <motion.nav 

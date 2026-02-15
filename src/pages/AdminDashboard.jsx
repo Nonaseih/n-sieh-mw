@@ -86,7 +86,7 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-[var(--color-mw-beige)] py-10 md:py-16">
+    <div className="min-h-screen bg-[var(--color-mw-beige)] pt-[100px] pb-10 md:pt-[120px] md:pb-16">
       <div className="container">
         <motion.h1 
           className="text-4xl md:text-5xl font-serif mb-8 md:mb-12" 

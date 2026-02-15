@@ -63,7 +63,7 @@ export default function Register() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 bg-[var(--color-mw-beige)]">
+    <div className="min-h-screen flex items-center justify-center pt-[100px] pb-12 px-4 sm:px-6 lg:px-8 bg-[var(--color-mw-beige)]">
       <motion.div 
         className="max-w-md w-full space-y-8 glass-card p-8 md:p-10 rounded-2xl"
         initial={{ opacity: 0, y: 20 }}

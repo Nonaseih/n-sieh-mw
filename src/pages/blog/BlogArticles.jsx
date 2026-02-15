@@ -221,7 +221,7 @@ export default function BlogArticles() {
 
   return (
     <section className="relative w-full overflow-hidden bg-white">
-      <div className="container pt-24 pb-12 md:py-20 lg:py-28">
+      <div className="container pt-28 pb-12 md:py-24 lg:py-32">
         
         {/* Header */}
         <motion.div

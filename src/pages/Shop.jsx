@@ -180,7 +180,7 @@ export default function Shop() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-[var(--color-mw-beige)] flex items-center justify-center">
+      <main className="min-h-screen bg-[var(--color-mw-beige)] flex items-center justify-center pt-[140px] md:pt-[160px]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-slate-800 mx-auto mb-4"></div>
           <p className="text-slate-600 font-light" style={{ fontFamily: 'var(--font-serif)' }}>Loading collection...</p>
@@ -191,7 +191,7 @@ export default function Shop() {
 
   if (error) {
     return (
-      <main className="min-h-screen bg-[var(--color-mw-beige)] flex items-center justify-center">
+      <main className="min-h-screen bg-[var(--color-mw-beige)] flex items-center justify-center pt-[140px] md:pt-[160px]">
         <div className="text-center glass-card p-8">
           <p className="text-red-600 mb-4">{error}</p>
           <button
@@ -248,7 +248,7 @@ export default function Shop() {
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: "easeOut" }}
-        className="min-h-screen bg-[var(--color-mw-beige)] py-6 md:py-10 pt-16 md:pt-24"
+        className="min-h-screen bg-[var(--color-mw-beige)] py-6 md:py-10 pt-[160px] md:pt-[180px]"
       >
         <div className="container">
         {/* Fashion hero only for All */}

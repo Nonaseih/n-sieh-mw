@@ -8,7 +8,7 @@ export default function Contact() {
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: "easeOut" }}
-      className="min-h-screen bg-[var(--color-mw-beige)] pt-32 pb-20"
+      className="min-h-screen bg-[var(--color-mw-beige)] pt-[140px] md:pt-[160px] pb-20"
     >
       <div className="container">
         <motion.header
