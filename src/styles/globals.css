@@ -1,4 +1,27 @@
+@keyframes slideDownFluent {
+  0% {
+    opacity: 0;
+    transform: translateY(-60px) scale(0.98);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(8px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-slideDownFluent {
+  animation: slideDownFluent 0.45s cubic-bezier(0.4,0.8,0.2,1);
+}
 @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Playfair+Display:wght@500;700&display=swap');
+
+.header-logo, .header-logo * {
+  font-family: 'Playfair Display', serif !important;
+  letter-spacing: 0.05em;
+}
 /* Navbar underline effect */
 .nav-underline {
   display: block;
@@ -9,8 +32,14 @@
   margin: 0 auto;
   margin-top: 2px;
   transition: width 0.35s cubic-bezier(.4,0,.2,1);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
 }
-.nav-underline.active {
+.nav-underline.active,
+.nav-underline:hover,
+a:hover > .nav-underline {
   width: 100%;
 }
 /* src/styles/globals.css */
